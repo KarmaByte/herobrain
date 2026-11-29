@@ -1,0 +1,40 @@
+name: Something doesn't work
+description: Connection, sign-in, a tool error, the 3D viewer, the gallery or the Minecraft plugin.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before opening: check the troubleshooting section at https://herobrain.net/connect.
+        Never paste API keys, server keys (hbsrv_...) or tokens here.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where
+      options: [Connecting or signing in, A tool returned an error, 3D viewer in the chat, Gallery website, Minecraft plugin / place_in_world, Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: assistant
+    attributes:
+      label: Assistant
+      options: [Claude (web or desktop), Claude Code, ChatGPT, Cursor, VS Code, Devin Desktop, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Include the exact error message if there was one.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+  - type: input
+    id: when
+    attributes:
+      label: When (date and time, with time zone)
+      description: Helps us find it in our logs.

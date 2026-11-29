@@ -1,0 +1,36 @@
+name: Build came out wrong
+description: A build looks broken, misses something you asked for, or the renders don't match.
+title: "[Build] "
+labels: ["build-quality"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! Builds are public only if you saved them to the gallery. Don't paste private data or API keys here.
+  - type: input
+    id: build_link
+    attributes:
+      label: Build link
+      description: The herobrain.net/builds/... link, if you have one.
+      placeholder: https://herobrain.net/builds/...
+  - type: dropdown
+    id: assistant
+    attributes:
+      label: Assistant
+      options: [Claude (web or desktop), Claude Code, ChatGPT, Cursor, VS Code, Devin Desktop, Other]
+    validations:
+      required: true
+  - type: textarea
+    id: asked
+    attributes:
+      label: What you asked for
+      description: Your prompt, or a summary of it.
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What came out wrong
+      description: E.g. floating blocks, wrong roof, stairs facing the wrong way, missing interior. Screenshots help.
+    validations:
+      required: true
