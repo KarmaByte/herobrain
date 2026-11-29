@@ -135,9 +135,9 @@ More ideas:
 |---|---|---|
 | `prepare_build` | Reads the request and returns a build plan, the guides to read, a palette and design questions | No |
 | `search_docs` | Reads Herobrain's building guides (styles, roofs, interiors, block states…) | No |
-| `execute_script` | Runs a WorldEdit CraftScript and returns renders, stats, the 3D viewer and a saved build | Creates a build |
+| `execute_script` | Runs a WorldEdit CraftScript and returns renders, stats, the 3D viewer and a saved build (private until you publish it) | Creates a build |
 | `read_script` | Shows one of your saved scripts with line numbers | No |
-| `edit_script` | Edits a saved script and re-runs it, updating the same build | Updates your build |
+| `edit_script` | Edits a saved script and re-runs it, updating the same build. With `publish`, publishes your build or makes it private again | Updates your build |
 | `render_view` | Renders a build from other angles or as a cross-section, without rebuilding | Saves the new views |
 | `delete_build` | Permanently deletes one of your builds | Deletes |
 | `place_in_world` | Queues a build for **your own** Minecraft server through the Herobrain plugin | Queues a paste |
@@ -149,8 +149,11 @@ assistant does not call directly.
 
 - **Free, with daily limits per account**: 60 new builds, 150 edits, 150 extra renders and 30 sends to a Minecraft
   server per 24 hours, plus short burst limits. Limits can change; the error message says when yours resets.
-- **What is public**: builds you save appear in the public [gallery](https://herobrain.net/gallery) with their
-  name, your display name, renders and a schematic download. Your email, prompts and scripts stay private.
+- **What is public**: during the beta, builds you save are **private**: only you see them, in
+  [My builds](https://herobrain.net/me/builds). Herobrain tells the assistant to ask you before publishing one, and you can publish or
+  make it private again there at any time. A published build appears in the public
+  [gallery](https://herobrain.net/gallery) with its name, your display name, renders and a schematic download.
+  Your email, prompts and scripts always stay private.
 - **What we store**: your email and display name from Google or GitHub, and what you build. No ad trackers, no
   sale of data. You can delete any build with `delete_build`, or ask us to delete your account.
 - **Scripts run sandboxed** on our servers, with time and size limits. Nothing runs on your computer.
