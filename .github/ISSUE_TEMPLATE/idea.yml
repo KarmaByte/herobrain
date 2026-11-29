@@ -1,0 +1,20 @@
+name: Idea or request
+description: A feature, a build style, a new client, or anything that would make Herobrain better.
+title: "[Idea] "
+labels: ["idea"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What would it help you do?
+  - type: dropdown
+    id: player
+    attributes:
+      label: How do you play?
+      options: [Survival, Creative, I run a server, Map making, I build with AI only, Other]

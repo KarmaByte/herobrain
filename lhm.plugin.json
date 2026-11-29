@@ -1,0 +1,711 @@
+{
+  "identifier": "karmabyte-herobrain",
+  "name": "Herobrain - AI Minecraft Builder",
+  "version": "1.0.1",
+  "author": "KarmaByte",
+  "authorUrl": "https://github.com/KarmaByte",
+  "category": "tools",
+  "cloudEndpoint": "https://herobrain.net/mcp",
+  "homepage": "https://herobrain.net",
+  "icon": "https://herobrain.net/favicon.png",
+  "description": "AI Minecraft build generator: your assistant writes WorldEdit scripts, Herobrain runs them and returns renders, a 3D viewer, parameter sliders and a .schem file. Hosted, OAuth sign-in with Google or GitHub, free with daily limits.",
+  "tags": [
+    "minecraft",
+    "worldedit",
+    "schematic",
+    "3d",
+    "game",
+    "building",
+    "remote"
+  ],
+  "tools": [
+    {
+      "name": "prepare_build",
+      "description": "First step of a Minecraft build request. Returns the build type, the docs to read, a palette with real block colors, techniques, pitfalls and the build plan to follow — plus, unless brief:\"skip\", design questions to put to the user before building.\nUsual flow: prepare_build → search_docs → execute_script (complete base build with an ASCII plan header) → edit_script × N (refine the same build).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the user wants to build, e.g. \"gothic cathedral\", \"Charizard statue\"."
+          },
+          "brief": {
+            "type": "string",
+            "enum": [
+              "ask",
+              "skip"
+            ],
+            "description": "\"skip\": no design questions (the user said just build it, or automated runs). Default \"ask\"."
+          }
+        },
+        "required": [
+          "prompt"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "search_docs",
+      "description": "Read the building docs a section at a time. Actions:\n- RELATED ⭐ start here: query = your build idea (\"viking longship\") → linked docs + sections.\n- LIST: concept index (what exists, which helper does it) + contents.\n- SEARCH: literal grep, e.g. query:\"stair facing\".\n- READ: doc + section, e.g. doc:\"block-states\", section:\"Stairs\".\nDesign docs: architecture-guide (styles), block-palettes, shape-techniques (arches, domes, roofs), small-builds, interior-design (furniture), organic-builds (statues, creatures, trees), landscape-environment, biome-builds, vehicles-machines, fantasy-scifi, pixel-art-builds. Machines: redstone, farms. Scripting: worldedit-api (helpers), block-states (stairs, slabs, doors), build-rules (pitfalls, Rhino). build-notes: your notes.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "related",
+              "list",
+              "search",
+              "read"
+            ]
+          },
+          "doc": {
+            "type": "string",
+            "enum": [
+              "architecture-guide",
+              "block-palettes",
+              "shape-techniques",
+              "worldedit-api",
+              "block-states",
+              "build-rules",
+              "small-builds",
+              "organic-builds",
+              "landscape-environment",
+              "biome-builds",
+              "vehicles-machines",
+              "fantasy-scifi",
+              "pixel-art-builds",
+              "build-notes",
+              "interior-design",
+              "examples",
+              "redstone",
+              "farms"
+            ],
+            "description": "read: the doc (required). list: only this doc."
+          },
+          "query": {
+            "type": "string",
+            "description": "related: your build idea. search: literal text (case-insensitive)."
+          },
+          "docs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "architecture-guide",
+                "block-palettes",
+                "shape-techniques",
+                "worldedit-api",
+                "block-states",
+                "build-rules",
+                "small-builds",
+                "organic-builds",
+                "landscape-environment",
+                "biome-builds",
+                "vehicles-machines",
+                "fantasy-scifi",
+                "pixel-art-builds",
+                "build-notes",
+                "interior-design",
+                "examples",
+                "redstone",
+                "farms"
+              ]
+            },
+            "description": "search: only these docs."
+          },
+          "maxResults": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "search: default 5."
+          },
+          "section": {
+            "type": "string",
+            "description": "read: heading (fuzzy)."
+          },
+          "maxLines": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 200,
+            "description": "read: default 100."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Skip this many results/lines (pagination)."
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "execute_script",
+      "description": "Runs a CraftScript on headless WorldEdit → renders + .schem, saved to the gallery. Returns buildId + scriptId: refine with edit_script, don't rewrite.\nRULES: Rhino ES5 only — var, function, for; NO let/const, arrow functions, template literals, class. Prelude auto-injected: do NOT call context.remember(). Coords are relative to origin. Write JS strings in 'single quotes' (no JSON escaping).\nGlobals sess (EditSession), origin. Helpers (block ids as strings): pb, ps, fill, noisePalette, makeSphere, makeCylinder, makePyramid, roof, facade, porch, bayWindow, chimney, furnishRoom, staircase, placeBed, chairStair, rug, lampPost, placeTree, component, param, part, checkpoint. All helpers: search_docs \"list\"; signatures: worldedit-api.\nGround: terrain({fit:houseRect, margin}), or pass flatten()'s RETURNED fn to surface (var pad=flatten(h,zone,padY); surface(mask,pad,mat)) or ground fills the interior. Stairs between floors: staircase(x,z,fromWalkY,toWalkY,dir), never a loop.\ncheckpoint(\"LABEL\") per phase shows how far a failing run got.\nParametric by default: declare 3-6 param() + part() in every new build, without asking, unless the user refuses sliders.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "script": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000000,
+            "description": "CraftScript source (Rhino ES5, coords relative to origin)."
+          },
+          "width": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 1024,
+            "description": "Volume X (default 64). Limit is total W×H×D ≤ ~16.7M, not per axis."
+          },
+          "height": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 1024,
+            "description": "Volume Y (default 64). Be generous for tall builds: anything above is cut."
+          },
+          "depth": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 1024,
+            "description": "Volume Z (default 64)."
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 120000,
+            "description": "ms (default 30000)."
+          },
+          "originX": {
+            "type": "integer",
+            "description": "Script origin in the volume; X/Y/Z default 0."
+          },
+          "originY": {
+            "type": "integer"
+          },
+          "originZ": {
+            "type": "integer"
+          },
+          "renders": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 50
+            },
+            "maxItems": 10,
+            "description": "isometric, front, side, back, top, interior (standing in the interior layer), section_y:N / section_x:N / section_z:N (volume coords). Default the first three; [] = none. Keep few (chat limit ~100 images)."
+          },
+          "showImages": {
+            "type": "boolean",
+            "description": "false: URLs only, no inline images."
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Gallery title."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 50
+            },
+            "maxItems": 20
+          },
+          "userPrompt": {
+            "type": "string",
+            "maxLength": 5000,
+            "description": "The user's original request."
+          },
+          "enhancedPrompt": {
+            "type": "string",
+            "maxLength": 50000,
+            "description": "Your expanded prompt / plan."
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Your model id, recorded with the build."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "description": "Test run: report stats, params, parts; save nothing (no renders by default)."
+          },
+          "checkParams": {
+            "type": "boolean",
+            "description": "Also run each param at its extremes: reports dead, throwing or clipping params."
+          },
+          "unlisted": {
+            "type": "boolean",
+            "description": "Hide from the public gallery lists (tests, evals)."
+          },
+          "baseBuildId": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Build (e.g. an in-game capture) pasted at the origin first: EXTEND/EDIT it instead of rebuilding — inspect it, write only the additions. sess.getBlock sees it, onlyAir() masks do not. Volume defaults to its size +50%."
+          },
+          "params": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
+            "propertyNames": {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+            },
+            "description": "Values for param() declarations, e.g. {\"bays\":7} (omitted = default). Declare param() + part() for natural knobs (size, storeys, style): owners get gallery sliders."
+          }
+        },
+        "required": [
+          "script"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "read_script",
+      "description": "Read a script with line numbers, before edit_script.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "scriptId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "From execute_script/edit_script, or a buildId, or 'latest'."
+          },
+          "lines": {
+            "type": "string",
+            "pattern": "^\\d+-\\d+$",
+            "description": "e.g. \"300-600\""
+          }
+        },
+        "required": [
+          "scriptId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "edit_script",
+      "description": "Edit a saved script and re-run it, updating the SAME gallery build. Use for every refinement instead of rewriting.\nRedo a section by line range (numbers from read_script). {search, replace} is for small changes; search must exist verbatim — to ADD code, search an existing anchor line and put anchor + new code in replace.\nedits:[] just re-runs (new params/volume). Volume and origin are inherited; expandMargin grows them.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "scriptId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "From execute_script."
+          },
+          "edits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "search": {
+                  "type": "string",
+                  "maxLength": 500000,
+                  "description": "Text that EXISTS in the script (\"\" = append)."
+                },
+                "startLine": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "description": "1-based, as read_script numbers it."
+                },
+                "endLine": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "description": "Inclusive."
+                },
+                "replace": {
+                  "type": "string",
+                  "maxLength": 500000,
+                  "description": "New text (\"\" deletes)."
+                }
+              },
+              "required": [
+                "replace"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 50,
+            "description": "Each is {search, replace} OR {startLine, endLine, replace}."
+          },
+          "width": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 1024
+          },
+          "height": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 1024
+          },
+          "depth": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 1024
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 1000,
+            "maximum": 120000,
+            "description": "ms (default 30000)."
+          },
+          "originX": {
+            "type": "integer"
+          },
+          "originY": {
+            "type": "integer"
+          },
+          "originZ": {
+            "type": "integer"
+          },
+          "baseBuildId": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Omit to keep the current base build; \"\" drops it."
+          },
+          "checkParams": {
+            "type": "boolean",
+            "description": "As in execute_script."
+          },
+          "expandMargin": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 128,
+            "description": "N blocks of room on every side (volume +2N, origin +N): fixes clipping at any edge."
+          },
+          "renders": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 50
+            },
+            "maxItems": 10,
+            "description": "As in execute_script; [] = none. Keep few."
+          },
+          "showImages": {
+            "type": "boolean",
+            "description": "false: render URLs only."
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "Gallery title."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 50
+            },
+            "maxItems": 20
+          },
+          "unlisted": {
+            "type": "boolean"
+          },
+          "userPrompt": {
+            "type": "string",
+            "maxLength": 5000
+          },
+          "enhancedPrompt": {
+            "type": "string",
+            "maxLength": 50000
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Your model id."
+          },
+          "params": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
+            "propertyNames": {
+              "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+            },
+            "description": "param() values. Omitted = the saved ones (gallery sliders); {} = defaults."
+          },
+          "editPrompt": {
+            "type": "string",
+            "maxLength": 5000,
+            "description": "EVERY edit: why — the user's own words when given (\"roof too flat\"), else your reason. Saved as failure→fix data."
+          }
+        },
+        "required": [
+          "scriptId",
+          "edits"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "render_view",
+      "description": "Re-render an EXISTING build with real textures, no rebuild: render only what you need to judge or show.\nPrefer presets. Cameras for the INTERIOR, a corner or a defect: frame:\"<part>\" + angle aims for you (hide:[\"roof\"] or cutY opens the rooms); pos/lookAt are build block coords.\nCurate the photos: gallery:[{view:\"isometric\",label:\"Exterior\",kind:\"exterior\",cover:true},{view:\"hall\",kind:\"interior\"}].",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "buildId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "From execute_script."
+          },
+          "presets": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "isometric",
+                "front",
+                "side",
+                "back",
+                "top"
+              ]
+            },
+            "maxItems": 6,
+            "description": "Cheapest; prefer these."
+          },
+          "cameras": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "View label (the render key), e.g. \"hall\"."
+                },
+                "frame": {
+                  "type": "string",
+                  "maxLength": 120,
+                  "description": "Auto-aim at a part from the build result (e.g. \"houses/house-3\", \"interior\") or \"all\"."
+                },
+                "angle": {
+                  "type": "string",
+                  "enum": [
+                    "iso",
+                    "south",
+                    "north",
+                    "east",
+                    "west",
+                    "top",
+                    "below",
+                    "close",
+                    "inside",
+                    "cutaway"
+                  ],
+                  "description": "Camera side, with frame (default iso; close = detail; inside = in the room; cutaway = roof+walls hidden)."
+                },
+                "pos": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "description": "Required unless frame."
+                },
+                "lookAt": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "description": "Or yaw+pitch."
+                },
+                "yaw": {
+                  "type": "number"
+                },
+                "pitch": {
+                  "type": "number"
+                },
+                "fov": {
+                  "type": "number",
+                  "minimum": 10,
+                  "maximum": 120,
+                  "description": "Default ~50."
+                },
+                "hide": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "maxItems": 12,
+                  "description": "Parts hidden in this view, e.g. [\"roof\"] to see the rooms (\"roof\" = every .../roof; * wildcard)."
+                },
+                "cutY": {
+                  "type": "integer",
+                  "description": "Keep only blocks up to this volume Y (script Y + originY). A storey: its floor Y + 2."
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 4,
+            "description": "Only for angles presets cannot give."
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 256,
+            "maximum": 2048,
+            "description": "px (default 1024; 512 to glance)."
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 256,
+            "maximum": 2048,
+            "description": "px (default 1024)."
+          },
+          "showImages": {
+            "type": "boolean",
+            "description": "false: URLs only."
+          },
+          "thumbnail": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "One rendered view as the cover photo."
+          },
+          "gallery": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "view": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "description": "A view rendered in THIS call."
+                },
+                "label": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "description": "Caption, e.g. \"Main hall\"."
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "exterior",
+                    "interior"
+                  ]
+                },
+                "cover": {
+                  "type": "boolean",
+                  "description": "Exactly one: the card thumbnail."
+                }
+              },
+              "required": [
+                "view"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 5,
+            "description": "Photo set (exterior + interiors); REPLACES the current one. Owner only."
+          }
+        },
+        "required": [
+          "buildId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "delete_build",
+      "description": "Permanently delete one of YOUR builds (gallery entry, schematic, photos, script). Cannot be undone — only when the user explicitly asks.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "buildId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Your build."
+          }
+        },
+        "required": [
+          "buildId"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "place_in_world",
+      "description": "Paste a published build into the live Minecraft world: queues a placement the server plugin picks up within seconds. Coordinates are optional (auto-assigned). A build from an in-game capture (or built on one via baseBuildId): omit them — it goes back exactly where it was captured, replacing the old version. Only to your own servers (rate limited).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "build_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A published build."
+          },
+          "x": {
+            "type": "integer",
+            "description": "Omit to auto-assign."
+          },
+          "y": {
+            "type": "integer",
+            "description": "Omit: from terrain height."
+          },
+          "z": {
+            "type": "integer",
+            "description": "Omit to auto-assign."
+          },
+          "player": {
+            "type": "string",
+            "description": "Place near this online player."
+          },
+          "allow_unknown_blocks": {
+            "type": "boolean",
+            "description": "Edited capture going back in place: accept erasing the blocks the service could not read (reported by the edit). Default false = refused."
+          },
+          "server_id": {
+            "type": "string",
+            "description": "One of your servers. Default: your only one, else \"main\"."
+          }
+        },
+        "required": [
+          "build_id"
+        ],
+        "additionalProperties": false,
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    }
+  ]
+}
