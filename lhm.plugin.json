@@ -8,11 +8,12 @@
   "cloudEndpoint": "https://herobrain.net/mcp",
   "homepage": "https://herobrain.net",
   "icon": "https://herobrain.net/favicon.png",
-  "description": "AI Minecraft build generator: your assistant writes WorldEdit scripts, Herobrain runs them and returns renders, a 3D viewer, parameter sliders and a .schem file. Hosted, OAuth sign-in with Google or GitHub, free with daily limits.",
+  "description": "Describe a Minecraft build to your AI assistant and get the real blocks back, in 3D. Your assistant writes a WorldEdit script, Herobrain runs it and returns renders, a 3D viewer, parameter sliders and downloads (.schem, .litematic, .nbt, data pack). New builds are private until you publish them. Hosted, sign in with Google or GitHub. Free, with fair-use limits.",
   "tags": [
     "minecraft",
     "worldedit",
     "schematic",
+    "litematica",
     "3d",
     "game",
     "building",
@@ -21,14 +22,14 @@
   "tools": [
     {
       "name": "prepare_build",
-      "description": "First step of a Minecraft build request. Returns the build type, the docs to read, a palette with real block colors, techniques, pitfalls and the build plan to follow — plus, unless brief:\"skip\", design questions to put to the user before building.\nUsual flow: prepare_build → search_docs → execute_script (complete base build with an ASCII plan header) → edit_script × N (refine the same build).",
+      "description": "First step of a build: classifies it and returns which docs to read, a palette, techniques, pitfalls, a plan and design questions.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "prompt": {
             "type": "string",
             "minLength": 1,
-            "description": "What the user wants to build, e.g. \"gothic cathedral\", \"Charizard statue\"."
+            "description": "What the user wants to build, e.g. \"gothic cathedral\", \"stone watchtower\"."
           },
           "brief": {
             "type": "string",
@@ -48,7 +49,7 @@
     },
     {
       "name": "search_docs",
-      "description": "Read the building docs a section at a time. Actions:\n- RELATED ⭐ start here: query = your build idea (\"viking longship\") → linked docs + sections.\n- LIST: concept index (what exists, which helper does it) + contents.\n- SEARCH: literal grep, e.g. query:\"stair facing\".\n- READ: doc + section, e.g. doc:\"block-states\", section:\"Stairs\".\nDesign docs: architecture-guide (styles), block-palettes, shape-techniques (arches, domes, roofs), small-builds, interior-design (furniture), organic-builds (statues, creatures, trees), landscape-environment, biome-builds, vehicles-machines, fantasy-scifi, pixel-art-builds. Machines: redstone, farms. Scripting: worldedit-api (helpers), block-states (stairs, slabs, doors), build-rules (pitfalls, Rhino). build-notes: your notes.",
+      "description": "Reads Herobrain's building docs a section at a time: WorldEdit scripting API, block states, styles, palettes, interiors, organic shapes.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -147,7 +148,7 @@
     },
     {
       "name": "execute_script",
-      "description": "Runs a CraftScript on headless WorldEdit → renders + .schem, saved to the gallery. Returns buildId + scriptId: refine with edit_script, don't rewrite.\nRULES: Rhino ES5 only — var, function, for; NO let/const, arrow functions, template literals, class. Prelude auto-injected: do NOT call context.remember(). Coords are relative to origin. Write JS strings in 'single quotes' (no JSON escaping).\nGlobals sess (EditSession), origin. Helpers (block ids as strings): pb, ps, fill, noisePalette, makeSphere, makeCylinder, makePyramid, roof, facade, porch, bayWindow, chimney, furnishRoom, staircase, placeBed, chairStair, rug, lampPost, placeTree, component, param, part, checkpoint. All helpers: search_docs \"list\"; signatures: worldedit-api.\nGround: terrain({fit:houseRect, margin}), or pass flatten()'s RETURNED fn to surface (var pad=flatten(h,zone,padY); surface(mask,pad,mat)) or ground fills the interior. Stairs between floors: staircase(x,z,fromWalkY,toWalkY,dir), never a loop.\ncheckpoint(\"LABEL\") per phase shows how far a failing run got.\nParametric by default: declare 3-6 param() + part() in every new build, without asking, unless the user refuses sliders.",
+      "description": "Runs a WorldEdit CraftScript on headless WorldEdit; returns renders and a .schem file and saves the build (private until you publish it).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -207,7 +208,7 @@
           "name": {
             "type": "string",
             "maxLength": 200,
-            "description": "Gallery title."
+            "description": "Build title."
           },
           "tags": {
             "type": "array",
@@ -242,7 +243,7 @@
           },
           "unlisted": {
             "type": "boolean",
-            "description": "Hide from the public gallery lists (tests, evals)."
+            "description": "Keep the build out of the public gallery lists."
           },
           "baseBuildId": {
             "type": "string",
@@ -268,7 +269,7 @@
             "propertyNames": {
               "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
             },
-            "description": "Values for param() declarations, e.g. {\"bays\":7} (omitted = default). Declare param() + part() for natural knobs (size, storeys, style): owners get gallery sliders."
+            "description": "Values for the param() declarations, e.g. {\"bays\":7} (omitted = default). Params become sliders in the 3D viewer."
           }
         },
         "required": [
@@ -280,7 +281,7 @@
     },
     {
       "name": "read_script",
-      "description": "Read a script with line numbers, before edit_script.",
+      "description": "Shows a saved build script with line numbers.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -304,7 +305,7 @@
     },
     {
       "name": "edit_script",
-      "description": "Edit a saved script and re-run it, updating the SAME gallery build. Use for every refinement instead of rewriting.\nRedo a section by line range (numbers from read_script). {search, replace} is for small changes; search must exist verbatim — to ADD code, search an existing anchor line and put anchor + new code in replace.\nedits:[] just re-runs (new params/volume). Volume and origin are inherited; expandMargin grows them.",
+      "description": "Edits a saved script and runs it again, updating the same build. Can also publish the build or make it private again.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -409,7 +410,7 @@
           "name": {
             "type": "string",
             "maxLength": 200,
-            "description": "Gallery title."
+            "description": "Build title."
           },
           "tags": {
             "type": "array",
@@ -454,12 +455,16 @@
             "propertyNames": {
               "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
             },
-            "description": "param() values. Omitted = the saved ones (gallery sliders); {} = defaults."
+            "description": "param() values. Omitted = the saved ones; {} = defaults."
           },
           "editPrompt": {
             "type": "string",
             "maxLength": 5000,
-            "description": "EVERY edit: why — the user's own words when given (\"roof too flat\"), else your reason. Saved as failure→fix data."
+            "description": "Why this edit: the user's own words when given (\"roof too flat\"), else your reason."
+          },
+          "publish": {
+            "type": "boolean",
+            "description": "true publishes your build to the public gallery, false makes it private again. With edits: [] it changes only the visibility. Ask the user first."
           }
         },
         "required": [
@@ -472,7 +477,7 @@
     },
     {
       "name": "render_view",
-      "description": "Re-render an EXISTING build with real textures, no rebuild: render only what you need to judge or show.\nPrefer presets. Cameras for the INTERIOR, a corner or a defect: frame:\"<part>\" + angle aims for you (hide:[\"roof\"] or cutY opens the rooms); pos/lookAt are build block coords.\nCurate the photos: gallery:[{view:\"isometric\",label:\"Exterior\",kind:\"exterior\",cover:true},{view:\"hall\",kind:\"interior\"}].",
+      "description": "Renders an existing build from new cameras (interior, corner, cutaway) without rebuilding it.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -635,7 +640,7 @@
               "additionalProperties": false
             },
             "maxItems": 5,
-            "description": "Photo set (exterior + interiors); REPLACES the current one. Owner only."
+            "description": "Photo set shown on the build page (exterior + interiors); replaces the current one. Your own builds only."
           }
         },
         "required": [
@@ -647,7 +652,7 @@
     },
     {
       "name": "delete_build",
-      "description": "Permanently delete one of YOUR builds (gallery entry, schematic, photos, script). Cannot be undone — only when the user explicitly asks.",
+      "description": "Permanently deletes one of your builds, only when you ask.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -666,14 +671,14 @@
     },
     {
       "name": "place_in_world",
-      "description": "Paste a published build into the live Minecraft world: queues a placement the server plugin picks up within seconds. Coordinates are optional (auto-assigned). A build from an in-game capture (or built on one via baseBuildId): omit them — it goes back exactly where it was captured, replacing the old version. Only to your own servers (rate limited).",
+      "description": "Queues one of your builds (private or published) or a published build for one of your own Minecraft servers running the Herobrain plugin.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "build_id": {
             "type": "string",
             "minLength": 1,
-            "description": "A published build."
+            "description": "One of your builds (private or published), or a published build."
           },
           "x": {
             "type": "integer",
@@ -697,7 +702,7 @@
           },
           "server_id": {
             "type": "string",
-            "description": "One of your servers. Default: your only one, else \"main\"."
+            "description": "One of your registered servers. Default: your only one."
           }
         },
         "required": [

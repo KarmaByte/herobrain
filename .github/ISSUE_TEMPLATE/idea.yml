@@ -1,7 +1,7 @@
 name: Idea or request
 description: A feature, a build style, a new client, or anything that would make Herobrain better.
 title: "[Idea] "
-labels: ["idea"]
+labels: ["enhancement"]
 body:
   - type: textarea
     id: idea

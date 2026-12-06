@@ -1,5 +1,5 @@
 {
-  "mcpServers": {
+  "servers": {
     "herobrain": {
       "type": "http",
       "url": "https://herobrain.net/mcp"

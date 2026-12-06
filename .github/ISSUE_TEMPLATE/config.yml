@@ -2,7 +2,7 @@ blank_issues_enabled: false
 contact_links:
   - name: How to connect your assistant
     url: https://herobrain.net/connect
-    about: Step-by-step setup for Claude, ChatGPT, Claude Code, Cursor, VS Code and other MCP clients.
+    about: Step-by-step setup for Claude, Claude Code, Cursor, VS Code, Codex, Antigravity and other MCP apps.
   - name: Security problem
     url: https://github.com/KarmaByte/herobrain/blob/main/SECURITY.md
     about: Please report security issues privately, not in a public issue.

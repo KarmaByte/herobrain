@@ -19,7 +19,7 @@ body:
     id: assistant
     attributes:
       label: Assistant
-      options: [Claude (web or desktop), Claude Code, ChatGPT, Cursor, VS Code, Devin Desktop, Other]
+      options: [Claude (web, desktop or phone), Claude Code, Cursor, VS Code, OpenAI Codex, Antigravity, Windsurf (Devin Desktop), LM Studio, Goose, ChatGPT, Other]
     validations:
       required: true
   - type: textarea

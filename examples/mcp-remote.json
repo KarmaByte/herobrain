@@ -2,7 +2,7 @@
   "mcpServers": {
     "herobrain": {
       "command": "npx",
-      "args": ["mcp-remote", "https://herobrain.net/mcp"]
+      "args": ["-y", "mcp-remote", "https://herobrain.net/mcp"]
     }
   }
 }

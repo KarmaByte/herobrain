@@ -1,0 +1,4 @@
+# Add Herobrain to OpenAI Codex: put this in ~/.codex/config.toml
+# (or run: codex mcp add herobrain --url https://herobrain.net/mcp), then sign in with: codex mcp login herobrain
+[mcp_servers.herobrain]
+url = "https://herobrain.net/mcp"
