@@ -14,7 +14,7 @@
 
 [**Connect in 2 minutes**](https://herobrain.net/connect) · [Gallery](https://herobrain.net/gallery) · [Report a problem](../../issues/new/choose)
 
-<img src="docs/demo.gif" width="560" alt="A parametric radio telescope in the Herobrain 3D viewer: moving the sliders rebuilds it in the browser">
+<img src="docs/demo.gif" width="560" alt="AI Minecraft builder demo: a parametric radio telescope in the Herobrain 3D viewer, moving the sliders rebuilds it in the browser">
 
 </div>
 
@@ -25,9 +25,10 @@
 
 ## What it does
 
-Ask your AI assistant for a house, a castle, a ship or a farm. You make the design calls (style, palette, roof,
-floor plan); your assistant writes a WorldEdit script, and Herobrain runs it on a real headless WorldEdit 7 and sends
-back the blocks that came out.
+Herobrain is an AI Minecraft builder and schematic generator for Claude and other MCP apps. Ask your AI assistant
+for a house, a castle, a ship or a farm. You make the design calls (style, palette, roof, floor plan); your assistant
+writes a WorldEdit script, and Herobrain runs it on a real headless WorldEdit 7 and sends back the blocks that came
+out, as a 3D build you can download as a .schem or .litematic schematic.
 
 - **3D viewer in the chat.** In Claude and other apps that support MCP Apps, each build opens as an interactive
   viewer: orbit, zoom, fly inside, select a part and ask for a change there.
@@ -110,7 +111,7 @@ More ideas:
 
 ## Downloads
 
-Every build can be downloaded as:
+Every build is a Minecraft schematic you can download as:
 
 | Format | For |
 |---|---|
