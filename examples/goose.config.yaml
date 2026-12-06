@@ -1,0 +1,8 @@
+# Add Herobrain to Goose: merge this into ~/.config/goose/config.yaml
+extensions:
+  herobrain:
+    name: Herobrain
+    type: streamable_http
+    uri: https://herobrain.net/mcp
+    enabled: true
+    timeout: 300

@@ -1,12 +1,14 @@
 name: Build came out wrong
 description: A build looks broken, misses something you asked for, or the renders don't match.
 title: "[Build] "
-labels: ["build-quality"]
+labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks! Builds are public only if you saved them to the gallery. Don't paste private data or API keys here.
+        Thanks! New builds are private until you publish them, and a private build's link only works for you.
+        If yours is private, add screenshots, or publish it from My builds (https://herobrain.net/me/builds).
+        Don't paste private data or API keys here.
   - type: input
     id: build_link
     attributes:
@@ -17,7 +19,7 @@ body:
     id: assistant
     attributes:
       label: Assistant
-      options: [Claude (web or desktop), Claude Code, ChatGPT, Cursor, VS Code, Devin Desktop, Other]
+      options: [Claude (web, desktop or phone), Claude Code, Cursor, VS Code, OpenAI Codex, Antigravity, Windsurf (Devin Desktop), LM Studio, Goose, Other]
     validations:
       required: true
   - type: textarea
