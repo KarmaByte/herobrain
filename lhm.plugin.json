@@ -8,7 +8,7 @@
   "cloudEndpoint": "https://herobrain.net/mcp",
   "homepage": "https://herobrain.net",
   "icon": "https://herobrain.net/favicon.png",
-  "description": "Describe a Minecraft build to your AI assistant and get the real blocks back, in 3D. Your assistant writes a WorldEdit script, Herobrain runs it and returns renders, a 3D viewer, parameter sliders and downloads (.schem, .litematic, .nbt, data pack). New builds are private until you publish them. Hosted, sign in with Google or GitHub. Free, with fair-use limits.",
+  "description": "AI Minecraft builder and schematic generator for Claude and other MCP apps: describe a build, get the real blocks back in 3D. Your assistant writes a WorldEdit script, Herobrain runs it and returns renders, a 3D viewer, parameter sliders and downloads (.schem, .litematic, .nbt, data pack). New builds are private until you publish them. Hosted, sign in with Google or GitHub. Free, with fair-use limits.",
   "tags": [
     "minecraft",
     "worldedit",

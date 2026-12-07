@@ -27,8 +27,8 @@
 
 Herobrain is an AI Minecraft builder and schematic generator for Claude and other MCP apps. Ask your AI assistant
 for a house, a castle, a ship or a farm. You make the design calls (style, palette, roof, floor plan); your assistant
-writes a WorldEdit script, and Herobrain runs it on a real headless WorldEdit 7 and sends back the blocks that came
-out, as a 3D build you can download as a .schem or .litematic schematic.
+writes a WorldEdit script, and Herobrain runs it on a real headless WorldEdit 7 and sends back the blocks,
+a 3D build you can download as a .schem or .litematic schematic.
 
 - **3D viewer in the chat.** In Claude and other apps that support MCP Apps, each build opens as an interactive
   viewer: orbit, zoom, fly inside, select a part and ask for a change there.
