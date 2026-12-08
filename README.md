@@ -85,7 +85,7 @@ Each app has its own page with the exact steps, and a one-click install button w
 | Windsurf (Devin Desktop) | [herobrain.net/connect/windsurf](https://herobrain.net/connect/windsurf) | [`examples/devin.mcp_config.json`](examples/devin.mcp_config.json) |
 | LM Studio | [herobrain.net/connect/lm-studio](https://herobrain.net/connect/lm-studio) | One-click install link, then add your `hb_` key |
 | Goose | [herobrain.net/connect/goose](https://herobrain.net/connect/goose) | One-click install link, or [`examples/goose.config.yaml`](examples/goose.config.yaml) |
-| ChatGPT | [herobrain.net/connect/chatgpt](https://herobrain.net/connect/chatgpt) | Doesn't work on the Free, Go, Plus or Pro plans. Use Claude (its free plan works) |
+| ChatGPT | [herobrain.net/connect/chatgpt](https://herobrain.net/connect/chatgpt) | Works on ChatGPT Plus (tested), set up on the web as a custom MCP server. Other plans may work if your ChatGPT has Add custom MCP server. Claude's free plan works too |
 
 This repository also ships a [`.mcp.json`](.mcp.json) at its root, so apps that read a project config (such as
 Claude Code) pick Herobrain up when you open the folder. Apps that only speak stdio can use
