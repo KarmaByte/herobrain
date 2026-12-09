@@ -29,7 +29,7 @@ Ask your AI assistant for a house, a castle, a ship or a farm. You make the desi
 floor plan); your assistant writes a WorldEdit script, and Herobrain runs it on a real headless WorldEdit 7 and sends
 back the blocks that came out.
 
-- **3D viewer in the chat.** In Claude and other apps that support MCP Apps, each build opens as an interactive
+- **3D viewer in the chat.** In Claude, ChatGPT and other apps that support MCP Apps, each build opens as an interactive
   viewer: orbit, zoom, fly inside, select a part and ask for a change there.
 - **One build, endless variants.** Builds come with sliders for size, floors, style or materials. Move one and the
   build regenerates in seconds.
@@ -38,7 +38,7 @@ back the blocks that came out.
 - **Iterate instead of starting over.** "Make the walls deeper", "add a second floor": it edits the same script.
 - **Take it into your world.** Download the build and paste it in, or send it to your own Paper server with the
   Herobrain plugin.
-- **Bring your own AI.** Herobrain has no model of its own. It works with Claude, Claude Code, Cursor, VS Code,
+- **Bring your own AI.** Herobrain has no model of its own. It works with ChatGPT, Claude, Claude Code, Cursor, VS Code,
   Codex, Antigravity, Windsurf, LM Studio, Goose and other MCP apps.
 
 ## Built with Herobrain
@@ -85,7 +85,7 @@ Each app has its own page with the exact steps, and a one-click install button w
 | Windsurf (Devin Desktop) | [herobrain.net/connect/windsurf](https://herobrain.net/connect/windsurf) | [`examples/devin.mcp_config.json`](examples/devin.mcp_config.json) |
 | LM Studio | [herobrain.net/connect/lm-studio](https://herobrain.net/connect/lm-studio) | One-click install link, then add your `hb_` key |
 | Goose | [herobrain.net/connect/goose](https://herobrain.net/connect/goose) | One-click install link, or [`examples/goose.config.yaml`](examples/goose.config.yaml) |
-| ChatGPT | [herobrain.net/connect/chatgpt](https://herobrain.net/connect/chatgpt) | Works on ChatGPT Plus (tested), set up on the web as a custom MCP server. Other plans may work if your ChatGPT has Add custom MCP server. Claude's free plan works too |
+| ChatGPT | [herobrain.net/connect/chatgpt](https://herobrain.net/connect/chatgpt) | You need a ChatGPT plan that lets you add a custom MCP server (Plus works), set up on the web. Claude's free plan works too |
 
 This repository also ships a [`.mcp.json`](.mcp.json) at its root, so apps that read a project config (such as
 Claude Code) pick Herobrain up when you open the folder. Apps that only speak stdio can use
