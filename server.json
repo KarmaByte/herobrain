@@ -3,7 +3,7 @@
   "name": "net.herobrain/minecraft-builder",
   "title": "Herobrain - AI Minecraft Builder",
   "description": "Describe a Minecraft build to your AI assistant and get the real blocks back, in 3D.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "websiteUrl": "https://herobrain.net/connect",
   "repository": {
     "url": "https://github.com/KarmaByte/herobrain",
@@ -14,7 +14,6 @@
     { "src": "https://herobrain.net/favicon.svg", "mimeType": "image/svg+xml", "sizes": ["any"] }
   ],
   "remotes": [
-    { "type": "streamable-http", "url": "https://herobrain.net/mcp" },
-    { "type": "sse", "url": "https://herobrain.net/sse" }
+    { "type": "streamable-http", "url": "https://herobrain.net/mcp" }
   ]
 }
